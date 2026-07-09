@@ -1,0 +1,155 @@
+{% extends 'app/owner_base.html' %}
+{% block title %}{{ folder.name }}{% endblock %}
+{% block owner_content %}
+<h2>{{ folder.name }} <span class="badge badge-pending">{{ folder.get_billing_type_display }}</span>
+  <a href="{% url 'edit_folder' folder.id %}" class="btn btn-outline btn-sm" style="margin-left:10px;">Edit Folder</a>
+</h2>
+<p class="stat-label">Current billing month: {{ current_month|date:"F Y" }}</p>
+
+<div class="grid-2" style="margin-bottom:24px;">
+  <div class="card">
+    <div class="stat-label">Gathered Revenue (all time)</div>
+    <div class="stat-value" style="color:var(--success);">₹{{ gathered_revenue }}</div>
+  </div>
+  <div class="card">
+    <div class="stat-label">Unpaid This Month</div>
+    <div class="stat-value" style="color:var(--danger);">₹{{ unpaid_total }}</div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <strong>Send Reminder Emails</strong>
+  <p class="stat-label">Sent from your connected Gmail (Settings → Email Settings). Pick who to notify:</p>
+  <div style="display:flex; gap:10px; margin-top:8px;">
+    <form method="post" action="{% url 'remind_unpaid' folder.id %}">
+      {% csrf_token %}
+      <input type="hidden" name="filter" value="due">
+      <button type="submit" class="btn btn-danger btn-sm">💰 Customers with Due &gt; 0</button>
+    </form>
+    <form method="post" action="{% url 'remind_unpaid' folder.id %}">
+      {% csrf_token %}
+      <input type="hidden" name="filter" value="not_billed">
+      <button type="submit" class="btn btn-outline btn-sm">🧾 Not Billed This Month</button>
+    </form>
+  </div>
+</div>
+
+<details class="card" style="max-width:600px; margin-bottom:24px;">
+  <summary style="cursor:pointer; font-weight:700; font-size:16px;">➕ Invite a Customer</summary>
+  <form method="post" action="{% url 'invite_customer' folder.id %}" style="margin-top:16px;">
+    {% csrf_token %}
+    <div class="form-group"><label>Customer Email</label><input type="email" name="email" required></div>
+
+    {% if folder.billing_type == 'fixed' %}
+      <p class="stat-label">Fixed fee for this folder: <strong>₹{{ folder.default_fixed_fee }}</strong> (set once for everyone — same for all customers). No extra input needed.</p>
+    {% elif folder.billing_type == 'fixed_variable' %}
+      <p class="stat-label">Base fixed pay: <strong>₹{{ folder.default_fixed_fee }}</strong> (same for everyone). Variable charges ({{ folder.variable_field_names|join:", " }}) are filled in by you each month — not asked here.</p>
+    {% else %}
+      <div class="form-group"><label>Fee Rate for this Customer (₹)</label><input type="number" step="0.01" name="variable_rate" required></div>
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary">Send Invite</button>
+  </form>
+</details>
+
+<h3>Customers in this Folder</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Name</th><th>Email</th><th>Current Fee</th><th>Total Due (this month)</th><th>This Month Bill</th><th>Status</th><th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td><a href="{% url 'cust_details' row.membership.customer.id %}">{{ row.membership.customer.first_name|default:row.membership.customer.email }}</a></td>
+      <td>{{ row.membership.customer.email }}</td>
+      <td>
+        <details>
+          <summary style="cursor:pointer; color:var(--primary);">
+            {% if folder.billing_type == 'variable' %}₹{{ row.membership.variable_rate }}{% else %}₹{{ row.membership.fixed_fee }}{% endif %}
+            (edit)
+          </summary>
+          <form method="post" action="{% url 'edit_membership_fee' row.membership.id %}" style="display:flex; gap:6px; margin-top:6px;">
+            {% csrf_token %}
+            {% if folder.billing_type == 'variable' %}
+              <input type="number" step="0.01" name="variable_rate" value="{{ row.membership.variable_rate }}" style="width:110px;">
+            {% else %}
+              <input type="number" step="0.01" name="fixed_fee" value="{{ row.membership.fixed_fee }}" style="width:110px;">
+            {% endif %}
+            <button type="submit" class="btn btn-outline btn-sm">Save</button>
+          </form>
+          <span class="stat-label">Applies from next bill onward.</span>
+        </details>
+      </td>
+      <td>
+        {% if row.current_bill %}
+          ₹{{ row.current_bill.total_due|floatformat:2 }}
+        {% else %}
+          <span class="stat-label">No bill generated</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if row.current_bill %}
+          {% if folder.billing_type == 'fixed_variable' %}
+            Fixed: ₹{{ row.current_bill.fixed_amount }} + Variable: ₹{{ row.current_bill.variable_amount }} = <strong>₹{{ row.current_bill.total_due }}</strong>
+          {% else %}
+            ₹{{ row.current_bill.total_due|floatformat:2 }}
+          {% endif %}
+        {% else %}—{% endif %}
+      </td>
+      <td>
+        {% if row.current_bill %}
+          {% if row.current_bill.status == 'paid' %}
+            <span class="badge badge-paid">Paid</span>
+          {% elif row.current_bill.status == 'pending_verification' %}
+            <span class="badge badge-pending">Pending Verification</span>
+          {% else %}
+            <span class="badge badge-unpaid">Unpaid</span>
+          {% endif %}
+        {% else %}
+          <span class="badge badge-unpaid">No Bill</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if row.current_bill and row.current_bill.status != 'paid' %}
+          <form method="post" action="{% url 'mark_bill_paid' row.current_bill.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-sm">Mark Paid</button>
+          </form>
+        {% endif %}
+        {% if folder.billing_type == 'fixed_variable' and row.current_bill %}
+          <a href="{% url 'fill_variable_bill' row.current_bill.id %}" class="btn btn-outline btn-sm">Fill This Month's Bill</a>
+        {% endif %}
+        <form method="post" action="{% url 'remove_user' row.membership.id %}" style="display:inline;" onsubmit="return confirm('Remove this user? They will move to Archive.');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No customers yet. Invite one above.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h3 style="margin-top:32px;">Collaborators</h3>
+<table>
+  <thead><tr><th>Email</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for c in collaborators %}
+    <tr>
+      <td>{{ c.user.email }}</td>
+      <td>
+        <form method="post" action="{% url 'remove_collaborator' folder.id c.id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="2">No collaborators yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

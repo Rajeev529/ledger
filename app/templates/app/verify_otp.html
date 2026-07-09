@@ -1,0 +1,17 @@
+{% extends 'app/base.html' %}
+{% block title %}Verify Email{% endblock %}
+{% block content %}
+<div class="split-layout">
+  <div class="split-right" style="flex:1; margin:auto;">
+    <div class="auth-box">
+      <h2>Verify your email</h2>
+      <p>We sent a 6-digit OTP to <strong>{{ email }}</strong>.</p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group"><label>Enter OTP</label>{{ form.otp }}</div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Verify</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

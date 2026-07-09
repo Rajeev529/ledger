@@ -1,0 +1,34 @@
+{% extends 'app/base.html' %}
+{% block content %}
+<nav class="navbar">
+  <div class="logo">{{ request.user.business_name|default:"My Business" }}</div>
+  <div class="user-box">
+    {% if request.user.profile_pic %}
+      <img src="{{ request.user.profile_pic.url }}" alt="profile">
+    {% else %}
+      <img src="https://ui-avatars.com/api/?name={{ request.user.email }}" alt="profile">
+    {% endif %}
+    <span>{{ request.user.first_name|default:request.user.email }}</span>
+    <a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Logout</a>
+  </div>
+</nav>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <a href="{% url 'owner_dashboard' %}" {% if active == 'dashboard' %}class="active"{% endif %}>Dashboard</a>
+    <a href="{% url 'theme_page' %}" {% if active == 'theme' %}class="active"{% endif %}>Theme</a>
+    <a href="{% url 'create_folder' %}" {% if active == 'create_folder' %}class="active"{% endif %}>Create Folder</a>
+    <a href="{% url 'pending_invites_page' %}" {% if active == 'pending_invites' %}class="active"{% endif %}>Pending Invites{% if pending_invites_count %} <span class="badge badge-pending">{{ pending_invites_count }}</span>{% endif %}</a>
+    <a href="{% url 'leave_requests_page' %}" {% if active == 'leave_requests' %}class="active"{% endif %}>Leave Requests{% if pending_leave_count %} <span class="badge badge-unpaid">{{ pending_leave_count }}</span>{% endif %}</a>
+    <a href="{% url 'payment_queue' %}" {% if active == 'payment_queue' %}class="active"{% endif %}>Payment Queue{% if payment_queue_count %} <span class="badge badge-pending">{{ payment_queue_count }}</span>{% endif %}</a>
+    <a href="{% url 'all_users' %}" {% if active == 'all_users' %}class="active"{% endif %}>All Users</a>
+    <a href="{% url 'collaborator_page' %}" {% if active == 'collaborators' %}class="active"{% endif %}>Collaborators</a>
+    <a href="{% url 'my_collaborations' %}" {% if active == 'my_collaborations' %}class="active"{% endif %}>My Collaborations</a>
+    <a href="{% url 'archive_page' %}" {% if active == 'archive' %}class="active"{% endif %}>Archive{% if archive_count %} <span class="badge badge-unpaid">{{ archive_count }}</span>{% endif %}</a>
+    <a href="{% url 'notifications_page' %}" {% if active == 'notifications' %}class="active"{% endif %}>Notifications{% if unread_notifs_count %} <span class="badge badge-unpaid">{{ unread_notifs_count }}</span>{% endif %}</a>
+    <a href="{% url 'settings_page' %}" {% if active == 'settings' %}class="active"{% endif %}>Settings</a>
+  </aside>
+  <main class="main-content">
+    {% block owner_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

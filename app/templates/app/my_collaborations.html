@@ -1,0 +1,18 @@
+{% extends 'app/owner_base.html' %}
+{% block title %}My Collaborations{% endblock %}
+{% block owner_content %}
+<h2>My Collaborations</h2>
+<p class="stat-label">Folders other owners have given you access to.</p>
+<div class="grid-2">
+  {% for c in collabs %}
+  <a href="{% url 'folder_detail' c.folder.id %}" class="card" style="text-decoration:none; color:var(--text);">
+    <h4>{{ c.folder.name }}</h4>
+    <p class="stat-label">Owned by: {{ c.folder.owner.business_name|default:c.folder.owner.email }}</p>
+    <p class="stat-label">Type: {{ c.folder.get_billing_type_display }}</p>
+    <p class="stat-label">Added: {{ c.added_at|date:"d M Y" }}</p>
+  </a>
+  {% empty %}
+  <p class="stat-label">You haven't been added as a collaborator on any folder yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

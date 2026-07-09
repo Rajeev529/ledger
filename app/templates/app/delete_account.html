@@ -1,0 +1,21 @@
+{% extends 'app/owner_base.html' %}
+{% block title %}Delete Account{% endblock %}
+{% block owner_content %}
+<h2>Delete Account</h2>
+<div class="card" style="max-width:480px; border-color:var(--danger);">
+  <p><strong>⚠️ This action is permanent.</strong></p>
+  <p class="stat-label">
+    Deleting your account will permanently remove: all your folders, every customer membership
+    inside them, all bills/payment history, and all collaborator access — for good. Customers'
+    own accounts are not deleted, only their link to your folders.
+  </p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label>Type your email (<strong>{{ request.user.email }}</strong>) to confirm</label>
+      <input type="email" name="confirm_email" placeholder="{{ request.user.email }}" required>
+    </div>
+    <button type="submit" class="btn btn-danger" onclick="return confirm('This cannot be undone. Delete your account permanently?');">Permanently Delete My Account</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'app/user_base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block user_content %}
+<h2>Notifications</h2>
+<div class="card">
+  {% for n in notifications %}
+    <div style="padding:12px 0; border-bottom:1px solid var(--border);">
+      <p style="margin:0;">{{ n.message }}</p>
+      <span class="stat-label">{{ n.created_at|date:"d M Y, h:i A" }}</span>
+      {% if n.link_name %}
+        <a href="{% url n.link_name %}" style="margin-left:10px;">View →</a>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p class="stat-label">No notifications yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

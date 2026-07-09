@@ -1,0 +1,40 @@
+{% extends 'app/user_base.html' %}
+{% block title %}All Invitations{% endblock %}
+{% block user_content %}
+<h2>All Invitations</h2>
+<table>
+  <thead><tr><th>Folder</th><th>Owner</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for m in memberships %}
+    <tr>
+      <td>
+        {{ m.folder.name }}
+        {% if m.folder.billing_type == 'fixed_variable' and m.status == 'pending' %}
+          <br><span class="stat-label">Fixed pay ₹{{ m.fixed_fee }} is compulsory. Extra charges ({{ m.folder.variable_field_names|join:", " }}) depend on your usage. Do you want to join?</span>
+        {% endif %}
+      </td>
+      <td>{{ m.folder.owner.business_name|default:m.folder.owner.email }}</td>
+      <td>
+        {% if m.status == 'accepted' %}<span class="badge badge-paid">Accepted</span>
+        {% elif m.status == 'rejected' %}<span class="badge badge-unpaid">Rejected</span>
+        {% else %}<span class="badge badge-pending">Pending</span>{% endif %}
+      </td>
+      <td>
+        {% if m.status == 'pending' %}
+          <form method="post" action="{% url 'respond_invitation' m.id 'accept' %}" style="display:inline;">
+            {% csrf_token %}<button type="submit" class="btn btn-success btn-sm">Accept</button>
+          </form>
+          <form method="post" action="{% url 'respond_invitation' m.id 'reject' %}" style="display:inline;">
+            {% csrf_token %}<button type="submit" class="btn btn-danger btn-sm">Reject</button>
+          </form>
+        {% elif m.status == 'accepted' %}
+          <a href="{% url 'folder_bills' m.id %}" class="btn btn-outline btn-sm">Open Folder</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No invitations yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

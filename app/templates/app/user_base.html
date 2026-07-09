@@ -1,0 +1,28 @@
+{% extends 'app/base.html' %}
+{% block content %}
+<nav class="navbar">
+  <div class="logo">LedgerHub</div>
+  <div class="user-box">
+    {% if request.user.profile_pic %}
+      <img src="{{ request.user.profile_pic.url }}" alt="profile">
+    {% else %}
+      <img src="https://ui-avatars.com/api/?name={{ request.user.email }}" alt="profile">
+    {% endif %}
+    <span>{{ request.user.first_name|default:request.user.email }}</span>
+    <a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Logout</a>
+  </div>
+</nav>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <a href="{% url 'user_dashboard' %}" {% if active == 'dashboard' %}class="active"{% endif %}>Dashboard</a>
+    <a href="{% url 'all_invitations' %}" {% if active == 'invitations' %}class="active"{% endif %}>All Invitations</a>
+    <a href="{% url 'payment_requests' %}" {% if active == 'payment_requests' %}class="active"{% endif %}>Payment Requests</a>
+    <a href="{% url 'notifications_page' %}" {% if active == 'notifications' %}class="active"{% endif %}>Notifications{% if unread_notifs_count %} <span class="badge badge-unpaid">{{ unread_notifs_count }}</span>{% endif %}</a>
+    <a href="{% url 'theme_page' %}" {% if active == 'theme' %}class="active"{% endif %}>Theme</a>
+    <a href="{% url 'settings_page' %}" {% if active == 'settings' %}class="active"{% endif %}>Settings</a>
+  </aside>
+  <main class="main-content">
+    {% block user_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

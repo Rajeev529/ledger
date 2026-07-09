@@ -1,0 +1,28 @@
+{% extends 'app/owner_base.html' %}
+{% block title %}Leave Requests{% endblock %}
+{% block owner_content %}
+<h2>Leave Requests</h2>
+<p class="stat-label">Customers who've asked to leave a folder. Approving moves them to Archive.</p>
+<table>
+  <thead><tr><th>Customer</th><th>Folder</th><th>Requested On</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for m in leave_requests %}
+    <tr>
+      <td>{{ m.customer.email }}</td>
+      <td>{{ m.folder.name }}</td>
+      <td>{{ m.leave_requested_at|date:"d M Y, h:i A" }}</td>
+      <td>
+        <form method="post" action="{% url 'approve_leave' m.id %}" style="display:inline;">
+          {% csrf_token %}<button type="submit" class="btn btn-success btn-sm">Approve</button>
+        </form>
+        <form method="post" action="{% url 'reject_leave' m.id %}" style="display:inline;">
+          {% csrf_token %}<button type="submit" class="btn btn-danger btn-sm">Reject</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No leave requests pending.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

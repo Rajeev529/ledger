@@ -1,0 +1,30 @@
+{% extends 'app/user_base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block user_content %}
+<h2>Dashboard</h2>
+<div class="card" style="max-width:400px; margin-bottom:24px;">
+  <div class="stat-label">Total Due (this month, across all folders)</div>
+  <div class="stat-value" style="color:var(--danger);">₹{{ total_due }}</div>
+</div>
+
+<h3>Your Folders</h3>
+<div class="grid-2">
+  {% for m in memberships %}
+  <div class="card">
+    <h4><a href="{% url 'folder_bills' m.id %}">{{ m.folder.name }}</a></h4>
+    <p class="stat-label">Owner: {{ m.folder.owner.business_name|default:m.folder.owner.email }}</p>
+    <p class="stat-label">Type: {{ m.folder.get_billing_type_display }}</p>
+    {% if m.leave_requested %}
+      <span class="badge badge-pending">Leave request sent — awaiting owner approval</span>
+    {% else %}
+      <form method="post" action="{% url 'request_leave' m.id %}" onsubmit="return confirm('Are you sure you want to leave this service?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm">Leave Service</button>
+      </form>
+    {% endif %}
+  </div>
+  {% empty %}
+  <p>You haven't joined any folders yet. Check <a href="{% url 'all_invitations' %}">All Invitations</a>.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'app/owner_base.html' %}
+{% block title %}All Users{% endblock %}
+{% block owner_content %}
+<h2>All Users</h2>
+<form method="get" style="max-width:400px; margin-bottom:20px; display:flex; gap:8px;">
+  <input type="text" name="q" value="{{ query }}" placeholder="Search any customer by email">
+  <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+<div class="grid-2">
+  {% for c in results %}
+  <a href="{% url 'cust_details' c.id %}" class="card" style="display:flex; align-items:center; gap:14px; text-decoration:none; color:var(--text);">
+    {% if c.profile_pic %}
+      <img src="{{ c.profile_pic.url }}" style="width:48px; height:48px; border-radius:50%; object-fit:cover;">
+    {% else %}
+      <img src="https://ui-avatars.com/api/?name={{ c.email }}" style="width:48px; height:48px; border-radius:50%;">
+    {% endif %}
+    <div>
+      <strong>{{ c.first_name|default:"Unnamed" }}</strong>
+      <div class="stat-label">{{ c.email }}</div>
+    </div>
+  </a>
+  {% empty %}
+  <p class="stat-label">{% if query %}No customers found with that email.{% else %}Enter an email to search across all registered customers.{% endif %}</p>
+  {% endfor %}
+</div>
+{% endblock %}

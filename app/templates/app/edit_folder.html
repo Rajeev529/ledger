@@ -1,0 +1,28 @@
+{% extends 'app/owner_base.html' %}
+{% block title %}Edit {{ folder.name }}{% endblock %}
+{% block owner_content %}
+<h2>Edit Folder</h2>
+<div class="card" style="max-width:520px;">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group"><label>Folder Name</label>{{ form.name }}</div>
+    {% if folder.billing_type == 'fixed' or folder.billing_type == 'fixed_variable' %}
+    <div class="form-group">
+      <label>Fixed Fee (₹) — same for every customer</label>
+      {{ form.default_fixed_fee }}
+      <small style="color:var(--text-muted);">Changing this only affects future bills, not ones already generated.</small>
+    </div>
+    {% endif %}
+    {% if folder.billing_type == 'fixed_variable' %}
+    <div class="form-group">
+      <label>Variable Field Names (comma separated)</label>
+      {{ form.variable_field_names }}
+      <small style="color:var(--text-muted);">Add or remove fields like Electricity Bill, Mess Charges, Utensils. Billing type itself can't be changed here.</small>
+    </div>
+    {% else %}
+    <p class="stat-label">Billing type: {{ folder.get_billing_type_display }} (not editable — create a new folder to change billing type).</p>
+    {% endif %}
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+  </form>
+</div>
+{% endblock %}

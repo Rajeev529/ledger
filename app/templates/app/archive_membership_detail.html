@@ -1,0 +1,37 @@
+{% extends 'app/owner_base.html' %}
+{% block title %}{{ membership.customer.email }} - History{% endblock %}
+{% block owner_content %}
+<h2>{{ membership.customer.first_name|default:membership.customer.email }} — Membership History</h2>
+<p class="stat-label">Folder: {{ membership.folder.name }}</p>
+
+<div class="grid-2" style="margin-bottom:24px;">
+  <div class="card">
+    <div class="stat-label">Joined On</div>
+    <div class="stat-value" style="font-size:18px;">{{ membership.responded_at|date:"d M Y"|default:"—" }}</div>
+  </div>
+  <div class="card">
+    <div class="stat-label">Left / Removed On</div>
+    <div class="stat-value" style="font-size:18px;">{{ membership.removed_at|date:"d M Y"|default:"—" }}</div>
+  </div>
+</div>
+
+<h3>Payment History</h3>
+<table>
+  <thead><tr><th>Month</th><th>Total Due</th><th>Paid</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for bill in bills %}
+    <tr>
+      <td>{{ bill.month|date:"M Y" }}</td>
+      <td>₹{{ bill.total_due }}</td>
+      <td>₹{{ bill.amount_paid }}</td>
+      <td>
+        {% if bill.status == 'paid' %}<span class="badge badge-paid">Paid</span>
+        {% else %}<span class="badge badge-unpaid">{{ bill.get_status_display }}</span>{% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No billing history.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

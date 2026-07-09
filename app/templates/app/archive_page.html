@@ -1,0 +1,42 @@
+{% extends 'app/owner_base.html' %}
+{% block title %}Archive{% endblock %}
+{% block owner_content %}
+<h2>Archive</h2>
+<p class="stat-label">Deleted folders and removed users live here — read-only, no payment actions.</p>
+
+<h3>Deleted Folders</h3>
+{% for folder in archived_folders %}
+<div class="card" style="margin-bottom:16px;">
+  <h4>{{ folder.name }} <span class="badge badge-unpaid">Deleted {{ folder.archived_at|date:"d M Y" }}</span></h4>
+  <table>
+    <thead><tr><th>Customer</th><th>Email</th><th>Status when removed</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for m in folder.memberships.all %}
+      <tr><td>{{ m.customer.first_name|default:m.customer.email }}</td><td>{{ m.customer.email }}</td><td>{{ m.get_status_display }}</td>
+        <td><a href="{% url 'archive_membership_detail' m.id %}" class="btn btn-outline btn-sm">View History</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% empty %}
+<p class="stat-label">No deleted folders.</p>
+{% endfor %}
+
+<h3 style="margin-top:32px;">Individually Removed Users (folder still active)</h3>
+<table>
+  <thead><tr><th>Customer</th><th>Email</th><th>Folder</th><th>Removed On</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for m in removed_from_active_folders %}
+    <tr>
+      <td>{{ m.customer.first_name|default:m.customer.email }}</td>
+      <td>{{ m.customer.email }}</td>
+      <td>{{ m.folder.name }}</td>
+      <td>{{ m.removed_at|date:"d M Y" }}</td>
+      <td><a href="{% url 'archive_membership_detail' m.id %}" class="btn btn-outline btn-sm">View History</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No individually removed users.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

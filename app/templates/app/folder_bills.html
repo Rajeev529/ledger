@@ -1,0 +1,59 @@
+{% extends 'app/user_base.html' %}
+{% block title %}{{ membership.folder.name }}{% endblock %}
+{% block user_content %}
+<h2>{{ membership.folder.name }}</h2>
+<p class="stat-label">Owner UPI ID: {{ upi_id|default:"Not set" }}</p>
+
+{% if membership.folder.billing_type == 'fixed_variable' %}
+<div class="card" style="max-width:480px; margin-bottom:20px; background:#fef9e7;">
+  <strong>How billing works here:</strong>
+  <p class="stat-label" style="margin-top:6px;">
+    A fixed amount of ₹{{ membership.fixed_fee }} is payable every month regardless of usage.
+    On top of that, variable charges ({{ membership.folder.variable_field_names|join:", " }}) are added
+    based on your actual consumption — the owner fills these in at month end, and you'll see the exact
+    split below once it's ready.
+  </p>
+</div>
+{% endif %}
+
+<table>
+  <thead><tr><th>Month</th><th>Breakdown</th><th>Total Due</th><th>Paid</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for bill in bills %}
+    <tr>
+      <td>{{ bill.month|date:"M Y" }}</td>
+      <td>
+        {% if membership.folder.billing_type == 'fixed_variable' %}
+          Fixed: ₹{{ bill.fixed_amount }}<br>
+          {% for k, v in bill.variable_breakdown.items %}{{ k }}: ₹{{ v }}<br>{% endfor %}
+        {% else %}
+          —
+        {% endif %}
+      </td>
+      <td>₹{{ bill.total_due }}</td>
+      <td>₹{{ bill.amount_paid }}</td>
+      <td>
+        {% if bill.status == 'paid' %}<span class="badge badge-paid">Paid</span>
+        {% elif bill.status == 'pending_verification' %}<span class="badge badge-pending">Pending Verification</span>
+        {% else %}<span class="badge badge-unpaid">Unpaid</span>{% endif %}
+      </td>
+      <td>
+        {% if bill.status == 'unpaid' %}
+          <button class="btn btn-primary btn-sm" onclick="document.getElementById('pay-{{ bill.id }}').style.display='block'">Pay Now</button>
+          <div id="pay-{{ bill.id }}" style="display:none; margin-top:10px;">
+            <img src="{% url 'generate_qr_code' bill.id %}" alt="UPI QR code" style="width:160px; height:160px; border:1px solid var(--border); border-radius:8px;">
+            <form method="post" action="{% url 'submit_payment' bill.id %}" enctype="multipart/form-data" style="margin-top:8px;">
+              {% csrf_token %}
+              <input type="file" name="payment_screenshot" accept="image/jpeg" required>
+              <button type="submit" class="btn btn-outline btn-sm">Submit Screenshot</button>
+            </form>
+          </div>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No bills generated yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

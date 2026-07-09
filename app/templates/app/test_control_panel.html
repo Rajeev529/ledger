@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Test Control Panel</title>
+  <link rel="stylesheet" href="/static/app/css/style.css">
+</head>
+<body data-theme="Default">
+<div class="container" style="padding:24px 20px;">
+  <h2>🧪 Test Control Panel</h2>
+  <p class="stat-label">Current simulated billing month: <strong>{{ current_month|date:"F Y" }}</strong></p>
+  <p class="stat-label">Click "Advance Month" next to an owner to fast-forward the global clock by one month and auto-generate this month's bill for every active customer across ALL owners — makes manual QA fast without waiting for real time to pass.</p>
+
+  <table style="margin-top:20px;">
+    <thead><tr><th>Owner</th><th>Business</th><th>Folders</th><th>Active Customers</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for stat in owner_stats %}
+      <tr>
+        <td>{{ stat.owner.email }}</td>
+        <td>{{ stat.owner.business_name|default:"—" }}</td>
+        <td>{{ stat.folder_count }}</td>
+        <td>{{ stat.customer_count }}</td>
+        <td>
+          <form method="post" action="{% url 'advance_month' stat.owner.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-sm">Advance Month & Generate Bills</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5">No owners yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p class="stat-label" style="margin-top:20px;">
+    Note: the clock is global (one shared simulated month for the whole app), so clicking "Advance Month" for
+    any owner moves everyone forward together — this keeps all dashboards consistent for testing.
+  </p>
+</div>
+</body>
+</html>

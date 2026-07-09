@@ -1,0 +1,27 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Universal Ledger Platform{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'app/css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body data-authenticated="{% if request.user.is_authenticated %}true{% else %}false{% endif %}"
+      data-theme="{% if request.user.is_authenticated %}{{ request.user.theme|default:'Default' }}{% else %}Default{% endif %}">
+
+  {% if messages %}
+    <div class="container" style="padding-top:12px;">
+      {% for message in messages %}
+        <div class="alert card" style="margin-bottom:10px;">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+
+  <script src="{% static 'app/js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

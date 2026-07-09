@@ -1,0 +1,24 @@
+{% extends 'app/owner_base.html' %}
+{% block title %}Fill Bill — {{ bill.membership.customer.email }}{% endblock %}
+{% block owner_content %}
+<h2>Fill This Month's Bill</h2>
+<p class="stat-label">{{ bill.membership.customer.first_name|default:bill.membership.customer.email }} · {{ bill.month|date:"F Y" }}</p>
+
+<div class="card" style="max-width:480px;">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label>Fixed Pay (not changeable)</label>
+      <input type="number" value="{{ bill.fixed_amount }}" disabled style="background:var(--bg); color:var(--text-muted);">
+    </div>
+    {% for field_name, current_value in field_rows %}
+    <div class="form-group">
+      <label>{{ field_name }} (₹)</label>
+      <input type="number" step="0.01" name="field_{{ field_name }}" value="{{ current_value }}" placeholder="0">
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Save This Month's Bill</button>
+  </form>
+</div>
+<p class="stat-label" style="margin-top:12px;">Total due updates automatically once saved. Customer will see the exact breakdown on their side.</p>
+{% endblock %}

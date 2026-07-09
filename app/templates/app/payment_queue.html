@@ -1,0 +1,41 @@
+{% extends 'app/owner_base.html' %}
+{% block title %}Payment Queue{% endblock %}
+{% block owner_content %}
+<h2>Payment Queue</h2>
+<p class="stat-label">Customers who submitted a payment screenshot awaiting your verification.</p>
+
+<table>
+  <thead>
+    <tr><th>Customer</th><th>Folder</th><th>Month</th><th>Amount Due</th><th>Screenshot</th><th>Action</th></tr>
+  </thead>
+  <tbody>
+    {% for bill in pending_bills %}
+    <tr>
+      <td>{{ bill.membership.customer.email }}</td>
+      <td>{{ bill.membership.folder.name }}</td>
+      <td>{{ bill.month|date:"M Y" }}</td>
+      <td>₹{{ bill.total_due }}</td>
+      <td>
+        {% if bill.payment_screenshot %}
+          <a href="{{ bill.payment_screenshot.url }}" target="_blank">View Screenshot</a>
+        {% else %}
+          —
+        {% endif %}
+      </td>
+      <td style="display:flex; gap:8px;">
+        <form method="post" action="{% url 'verify_payment' bill.id 'accept' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-success btn-sm">Accept</button>
+        </form>
+        <form method="post" action="{% url 'verify_payment' bill.id 'reject' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No pending payments to verify.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

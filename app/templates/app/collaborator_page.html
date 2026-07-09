@@ -1,0 +1,31 @@
+{% extends 'app/owner_base.html' %}
+{% block title %}Collaborators{% endblock %}
+{% block owner_content %}
+<h2>Collaborators</h2>
+{% for folder in folders %}
+<div class="card" style="margin-bottom:16px;">
+  <h4>{{ folder.name }}</h4>
+  <table>
+    <thead><tr><th>Email</th><th>Added</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for c in folder.collaborators.all %}
+      <tr>
+        <td>{{ c.user.email }}</td>
+        <td>{{ c.added_at|date:"d M Y" }}</td>
+        <td>
+          <form method="post" action="{% url 'remove_collaborator' folder.id c.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3">No collaborators.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% empty %}
+<p>No folders yet.</p>
+{% endfor %}
+{% endblock %}

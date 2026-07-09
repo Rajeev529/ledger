@@ -1,0 +1,75 @@
+{% extends 'app/owner_base.html' %}
+{% block title %}{{ customer.email }} - Details{% endblock %}
+{% block owner_content %}
+<div class="card" style="display:flex; align-items:center; gap:20px; margin-bottom:24px;">
+  {% if customer.profile_pic %}
+    <img src="{{ customer.profile_pic.url }}" style="width:72px; height:72px; border-radius:50%; object-fit:cover;">
+  {% else %}
+    <img src="https://ui-avatars.com/api/?name={{ customer.email }}&size=72" style="width:72px; height:72px; border-radius:50%;">
+  {% endif %}
+  <div>
+    <h2 style="margin:0;">{{ customer.first_name|default:"Unnamed Customer" }}</h2>
+    <p class="stat-label" style="margin:4px 0 0;">📧 {{ customer.email }}</p>
+    <p class="stat-label" style="margin:2px 0 0;">📞 {{ customer.mobile|default:"No contact number" }}</p>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:24px;">
+  <div class="card">
+    <div class="stat-label">Total Unpaid Across All Folders</div>
+    <div class="stat-value" style="color:var(--danger);">₹{{ total_unpaid }}</div>
+  </div>
+  <div class="card" style="display:flex; align-items:center; justify-content:center;">
+    <form method="post" action="{% url 'settle_all_bills' customer.id %}" onsubmit="return confirm('Mark ALL unpaid bills for this customer as fully settled?');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-success" {% if total_unpaid == 0 %}disabled{% endif %}>✅ Complete Settlement (Mark All Paid)</button>
+    </form>
+  </div>
+</div>
+
+<h3>Memberships</h3>
+<table style="margin-bottom:24px;">
+  <thead><tr><th>Folder</th><th>Joined</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for m in memberships %}
+    <tr>
+      <td>{{ m.folder.name }}</td>
+      <td>{{ m.invited_at|date:"d M Y" }}</td>
+      <td>{{ m.get_status_display }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3">No memberships found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h3>Billing / Payment History</h3>
+<table>
+  <thead><tr><th>Month</th><th>Folder</th><th>Total Due</th><th>Paid</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for bill in bills %}
+    <tr>
+      <td>{{ bill.month|date:"M Y" }}</td>
+      <td>{{ bill.membership.folder.name }}</td>
+      <td>₹{{ bill.total_due }}</td>
+      <td>₹{{ bill.amount_paid }}</td>
+      <td>
+        {% if bill.status == 'paid' %}<span class="badge badge-paid">Paid</span>
+        {% elif bill.status == 'pending_verification' %}<span class="badge badge-pending">Pending</span>
+        {% else %}<span class="badge badge-unpaid">Unpaid</span>{% endif %}
+      </td>
+      <td>
+        {% if bill.status != 'paid' %}
+          <form method="post" action="{% url 'mark_bill_paid' bill.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-sm">Mark Paid</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No bills yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

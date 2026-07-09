@@ -1,0 +1,25 @@
+# Environment secrets — never commit
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+
+# Django
+db.sqlite3
+media/profile_pics/*
+media/payment_screenshots/*
+!media/profile_pics/.gitkeep
+!media/payment_screenshots/.gitkeep
+
+# staticfiles (collectstatic output) — NOT the same as app/static (source), which IS committed
+/staticfiles/
+
+# OS/editor
+.DS_Store
+.idea/
+.vscode/

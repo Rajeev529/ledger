@@ -1,0 +1,69 @@
+{% extends 'app/owner_base.html' %}
+{% block title %}Settings{% endblock %}
+{% block owner_content %}
+<h2>Settings</h2>
+
+<div class="card" style="max-width:480px; margin-bottom:20px;">
+  <h4 style="margin-top:0;">Profile</h4>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="form_type" value="profile">
+    <div class="form-group"><label>Name</label>{{ form.first_name }}</div>
+    <div class="form-group"><label>Phone Number</label>{{ form.mobile }}</div>
+    <div class="form-group"><label>Profile Picture</label>{{ form.profile_pic }}
+      <small style="color:var(--text-muted);">Automatically compressed to under 100KB.</small>
+    </div>
+    <div class="form-group">
+      <label>UPI ID</label>
+      {{ form.upi_id }}
+      {% if request.user.upi_id %}
+        <small>
+          <a href="javascript:void(0)" id="verify-upi-link" style="color:var(--primary);" onclick="document.getElementById('upi-verify-box').style.display='block'; return false;">Verify this UPI ID →</a>
+        </small>
+        <div id="upi-verify-box" style="display:none; margin-top:10px;">
+          <p class="stat-label">Scan with any UPI app to send yourself ₹1 and confirm it works:</p>
+          <img src="{% url 'generate_upi_verification_qr' %}" alt="UPI verification QR" style="width:150px; height:150px; border:1px solid var(--border); border-radius:8px;">
+        </div>
+      {% endif %}
+    </div>
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+  </form>
+</div>
+
+<div class="card" style="max-width:480px; margin-bottom:20px;">
+  <h4 style="margin-top:0;">Email Sending (SMTP)</h4>
+  {% if is_smtp_connected %}
+    <p class="stat-label" style="color:var(--success);">✅ Connected as {{ request.user.smtp_email }}</p>
+  {% else %}
+    <p class="stat-label" style="color:var(--warning);">⚠️ Not connected — customer emails won't send until set up.</p>
+  {% endif %}
+  <p class="stat-label">Connect your Gmail so invites, invoices, reminders, and settlement emails come from your own address.</p>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="form_type" value="smtp">
+    <div class="form-group"><label>Gmail Address</label>{{ smtp_form.smtp_email }}</div>
+    <div class="form-group">
+      <label>Gmail App Password</label>
+      {{ smtp_form.smtp_app_password }}
+      <small style="color:var(--text-muted);">
+        {{ smtp_form.smtp_app_password.help_text }}. Generate one at
+        <a href="https://myaccount.google.com/apppasswords" target="_blank">myaccount.google.com/apppasswords</a>
+        (needs 2-Step Verification). Stored encrypted.
+      </small>
+    </div>
+    <button type="submit" class="btn btn-primary">Save & Send Test Email</button>
+  </form>
+</div>
+
+<div class="card" style="max-width:480px; margin-bottom:20px;">
+  <h4 style="margin-top:0;">Reset Password</h4>
+  <p class="stat-label">Email OTP based password reset.</p>
+  <a href="{% url 'forgot_password' %}" class="btn btn-outline">Send Reset OTP</a>
+</div>
+
+<div class="card" style="max-width:480px; border-color:var(--danger);">
+  <h4 style="margin-top:0; color:var(--danger);">Danger Zone</h4>
+  <p class="stat-label">Permanently delete your account and all related data.</p>
+  <a href="{% url 'delete_account' %}" class="btn btn-danger">Delete Account</a>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'app/owner_base.html' %}
+{% block title %}Create Folder{% endblock %}
+{% block owner_content %}
+<h2>Create a New Folder</h2>
+<div class="grid-2">
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group"><label>Folder Name</label>{{ form.name }}</div>
+      <div class="form-group">
+        <label>Billing Type</label>
+        {{ form.billing_type }}
+      </div>
+      <div class="form-group" id="fixed-fee-group">
+        <label>Fixed Fee (₹) — same for every customer</label>
+        {{ form.default_fixed_fee }}
+      </div>
+      <div class="form-group" id="variable-fields-group" style="display:none;">
+        <label>Variable Field Names (comma separated)</label>
+        {{ form.variable_field_names }}
+        <small style="color:var(--text-muted);">e.g. Electricity Bill, Mess Charges, Utensils</small>
+      </div>
+      {% if form.errors %}
+        <div class="card" style="border-color:#dc2626; margin-bottom:12px;">{{ form.errors }}</div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary">Create Folder</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <strong>Billing Type Guide</strong>
+    <ul>
+      <li><strong>Fixed Pay:</strong> Everyone in the folder pays the same fixed amount, set once here.</li>
+      <li><strong>Fixed + Variable:</strong> Base fixed fee (same for all) + dynamic variable charges (rent + electricity + mess etc.) filled in monthly.</li>
+      <li><strong>Variable Pay:</strong> One field, but rate is set individually per customer (e.g. income-based fee).</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var billingType = document.querySelector('[name="billing_type"]');
+    var fixedFeeGroup = document.getElementById('fixed-fee-group');
+    var variableGroup = document.getElementById('variable-fields-group');
+
+    function updateVisibility() {
+      var val = billingType.value;
+      fixedFeeGroup.style.display = (val === 'fixed' || val === 'fixed_variable') ? 'block' : 'none';
+      variableGroup.style.display = (val === 'fixed_variable') ? 'block' : 'none';
+    }
+
+    billingType.addEventListener('change', updateVisibility);
+    updateVisibility();
+  })();
+</script>
+{% endblock %}
